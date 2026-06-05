@@ -1,7 +1,8 @@
+import os
+
 import chromadb
 from dotenv import load_dotenv
 from mistralai.client import Mistral
-from mistralai.client.utils.logger import os
 
 load_dotenv()
 
