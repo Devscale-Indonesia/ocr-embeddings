@@ -3,6 +3,7 @@ name = "embeddings-app"
 version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
+    "chonkie[semantic]>=1.6.8",
     "chromadb>=1.5.9",
     "mistralai>=2.4.8",
     "openai>=2.38.0",
