@@ -23,8 +23,9 @@ class Judgment(TypedDict):
     citation_accuracy: int
     reason: str
 
-answer_model = os.getenv("OPENAI_ANSWER_MODEL", "gpt-4o-mini")
-judge_model = os.getenv("OPENAI_JUDGE_MODEL", "gpt-4o-mini")
+
+answer_model = os.getenv("OPENAI_ANSWER_MODEL", "gpt-5.4")
+judge_model = os.getenv("OPENAI_JUDGE_MODEL", "gpt-5.4")
 
 eval_questions: list[EvalQuestion] = [
     (
@@ -62,9 +63,18 @@ eval_questions: list[EvalQuestion] = [
 collections = [
     ("Page", chroma_client.get_or_create_collection("ocr_collection")),
     ("Token", chroma_client.get_or_create_collection("ocr_token_chunk_collection")),
-    ("Sentence", chroma_client.get_or_create_collection("ocr_sentence_chunk_collection")),
-    ("Recursive", chroma_client.get_or_create_collection("ocr_recursive_chunk_collection")),
-    ("Semantic", chroma_client.get_or_create_collection("ocr_semantic_chunk_collection")),
+    (
+        "Sentence",
+        chroma_client.get_or_create_collection("ocr_sentence_chunk_collection"),
+    ),
+    (
+        "Recursive",
+        chroma_client.get_or_create_collection("ocr_recursive_chunk_collection"),
+    ),
+    (
+        "Semantic",
+        chroma_client.get_or_create_collection("ocr_semantic_chunk_collection"),
+    ),
 ]
 
 
@@ -108,9 +118,7 @@ def build_context_text(contexts: list[Context]) -> str:
     context_parts: list[str] = []
 
     for context in contexts:
-        context_parts.append(
-            f"[page {context['page_number']}]\n{context['text']}"
-        )
+        context_parts.append(f"[page {context['page_number']}]\n{context['text']}")
 
     return "\n\n".join(context_parts)
 
@@ -247,13 +255,17 @@ citation_accuracy is 1 if citations in the actual answer point to expected pages
     }
 
 
-def average_context_tokens(collection: Collection, questions: list[EvalQuestion]) -> int:
+def average_context_tokens(
+    collection: Collection, questions: list[EvalQuestion]
+) -> int:
     total_context_tokens = 0
     n_results = min(5, collection.count())
 
     for question, _, _ in questions:
         contexts = get_contexts(collection, question, n_results)
-        total_context_tokens += sum(len(context["text"].split()) for context in contexts)
+        total_context_tokens += sum(
+            len(context["text"].split()) for context in contexts
+        )
 
     return round(total_context_tokens / len(questions))
 
@@ -328,7 +340,14 @@ ranked_results = sorted(
 print("LLM judge leaderboard")
 print("Strategy   Answer   Faithful   Citation   Avg tokens   Documents")
 
-for strategy_name, answer_accuracy, faithfulness, citation_accuracy, context_tokens, document_count in ranked_results:
+for (
+    strategy_name,
+    answer_accuracy,
+    faithfulness,
+    citation_accuracy,
+    context_tokens,
+    document_count,
+) in ranked_results:
     print(
         strategy_name.ljust(10),
         str(round(answer_accuracy, 3)).ljust(8),
